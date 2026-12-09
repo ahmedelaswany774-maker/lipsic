@@ -4,9 +4,9 @@ Lipsic is a self-hostable, API-first presenter pipeline for turning a character 
 
 ## Current implementation status
 
-The repository contains the FastAPI job API, persistent job state, upload handling, FFmpeg assembly, and now a **native Hallo2 long-inference adapter**. The adapter invokes the official Hallo2 script, prepares the 16 kHz WAV input, and hands the generated MP4 back to Lipsic.
+The repository contains the FastAPI job API, persistent job state, upload handling, FFmpeg assembly, a native Hallo2 long-inference adapter, and a MuseTalk 1.5 adapter intended for the first T4 benchmark. The MuseTalk adapter invokes an isolated upstream checkout, performs a CUDA/VRAM preflight, and rejects jobs that do not produce a real MP4.
 
-**The adapter code is integrated; the model runtime and weights are not bundled, and no GPU render has been run from this repository.** Arabic lip-sync is not yet validated: the upstream configuration uses Wav2Vec2 Base 960h, whose speech encoder is English-trained. The illustrated portrait must also pass upstream face preprocessing. See [docs/hallo2-integration.md](docs/hallo2-integration.md).
+**The model runtimes and weights are not bundled, and no GPU render has been run from this repository.** Arabic lip-sync is not yet validated. The first real test must use a 15–30 second Arabic Fish Audio sample before a 3–5 minute episode. See [PHASE_2_REPORT.md](PHASE_2_REPORT.md) and [notebooks/MuseTalk_Arabic_Colab.ipynb](notebooks/MuseTalk_Arabic_Colab.ipynb).
 
 ## Architecture
 
@@ -20,6 +20,8 @@ Instinct / client
  Background worker
       |
       +--> portrait + Fish Audio file
+      |
+      +--> MuseTalk 1.5 adapter (isolated CUDA/PyTorch environment)
       |
       +--> Hallo2 long-duration adapter (isolated CUDA/PyTorch environment)
       |
