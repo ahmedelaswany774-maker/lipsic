@@ -4,7 +4,7 @@ Lipsic is a self-hostable, API-first presenter pipeline for turning a character 
 
 ## Current implementation status
 
-The repository contains the FastAPI job API, persistent job state, upload handling, FFmpeg assembly, and now a **native Hallo2 long-inference adapter**. The adapter invokes the official Hallo2 script, prepares the 16 kHz WAV input, and hands the generated MP4 back to Lipsic.
+The repository contains the FastAPI job API, persistent job state, upload handling, FFmpeg assembly, and native adapters for **MuseTalk 1.5** and **Hallo2**. The MuseTalk adapter invokes the official inference module with a per-job YAML, performs a CUDA/weights preflight, and hands the generated MP4 back to Lipsic.
 
 **The adapter code is integrated; the model runtime and weights are not bundled, and no GPU render has been run from this repository.** Arabic lip-sync is not yet validated: the upstream configuration uses Wav2Vec2 Base 960h, whose speech encoder is English-trained. The illustrated portrait must also pass upstream face preprocessing. See [docs/hallo2-integration.md](docs/hallo2-integration.md).
 
@@ -21,7 +21,7 @@ Instinct / client
       |
       +--> portrait + Fish Audio file
       |
-      +--> Hallo2 long-duration adapter (isolated CUDA/PyTorch environment)
+      +--> MuseTalk 1.5 or Hallo2 adapter (isolated CUDA/PyTorch environment)
       |
       +--> FFmpeg: normalize 720p + exact supplied audio
       |
@@ -48,6 +48,21 @@ Instinct / client
    ```
 
 4. Open `http://localhost:8000/docs`.
+
+## Enable MuseTalk 1.5
+
+Install the official [MuseTalk](https://github.com/TMElyralab/MuseTalk) checkout, its pinned CUDA/PyTorch environment, and the model files listed in the project skill. Then set:
+
+```env
+LIPSIC_ENGINE_BACKEND=musetalk
+LIPSIC_MUSETALK_ROOT=/absolute/path/to/MuseTalk
+LIPSIC_MUSETALK_PYTHON=/absolute/path/to/musetalk-venv/bin/python
+LIPSIC_MUSETALK_INFERENCE_CONFIG=configs/inference/test.yaml
+LIPSIC_MUSETALK_BATCH_SIZE=1
+LIPSIC_MUSETALK_FLOAT16=true
+```
+
+The adapter refuses to run without CUDA or required weights; it does not substitute CPU execution. See [docs/musetalk-integration.md](docs/musetalk-integration.md).
 
 ## Enable Hallo2
 

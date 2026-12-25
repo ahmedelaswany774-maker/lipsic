@@ -9,6 +9,12 @@ class Settings(BaseSettings):
     LIPSIC_DATABASE_PATH: Path = Path("./data/lipsic.sqlite3")
     LIPSIC_ENGINE_BACKEND: str = "command"
     LIPSIC_ENGINE_COMMAND: str = ""
+    LIPSIC_MUSETALK_ROOT: str = ""
+    LIPSIC_MUSETALK_PYTHON: str = "python"
+    LIPSIC_MUSETALK_INFERENCE_CONFIG: str = "configs/inference/test.yaml"
+    LIPSIC_MUSETALK_TIMEOUT_SECONDS: int = 21600
+    LIPSIC_MUSETALK_BATCH_SIZE: int = 1
+    LIPSIC_MUSETALK_FLOAT16: bool = True
     LIPSIC_HALLO2_ROOT: str = ""
     LIPSIC_HALLO2_CONFIG: str = "configs/inference/long.yaml"
     LIPSIC_HALLO2_PYTHON: str = "python"
